@@ -25,8 +25,8 @@ In the Shader Editor, the **Add** menu has an **RBR Nodes** submenu:
   [physical material maps](./physical-materials.md).
 - **UV Velocity** — scrolls a texture's UVs over time for UV animation. Put it
   between a UV Map (or Attribute) node and an RBR Texture's **UV** input and set
-  **UV Velocity**; leave that socket unconnected. Exported for Geom Block,
-  Reflection Object, Water Object, Super Bowl and Interactive Object Visual.
+  **UV Velocity**; leave that socket unconnected. Exported for Geom Block and
+  Water Object.
 - **RBR Sky** — used on the World, wired up automatically when you set up a
   weather (see [World Settings](./world-settings.md)). Allows previewing sky
   and cloud settings directly.
