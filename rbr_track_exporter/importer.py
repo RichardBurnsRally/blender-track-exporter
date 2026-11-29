@@ -24,6 +24,11 @@ class RBR_OT_import_track(bpy.types.Operator):
         options={"HIDDEN"},  # noqa: F821
     )
 
+    weld: bpy.props.BoolProperty(  # type: ignore
+        name="Merge by distance",
+        default=True,
+    )
+
     # TODO REMOVE
     join_colmesh: bpy.props.BoolProperty(  # type: ignore
         name="Join colmesh",
@@ -41,7 +46,7 @@ class RBR_OT_import_track(bpy.types.Operator):
 
     def execute(self, context: bpy.types.Context) -> OperatorReturn:
         if "run_import" in dir(rbr_blender_track_io):
-            rbr_blender_track_io.run_import(self.filepath, self.join_colmesh)
+            rbr_blender_track_io.run_import(self.filepath, self.join_colmesh, self.weld)
             frame_all_and_set_clip(context)
             self.report({"INFO"}, "Import complete")
             return {"FINISHED"}
@@ -53,6 +58,7 @@ class RBR_OT_import_track(bpy.types.Operator):
 
     def draw(self, context: bpy.types.Context) -> None:
         ui = self.layout
+        ui.prop(self, "weld")
         ui.prop(self, "join_colmesh")
         pass
 

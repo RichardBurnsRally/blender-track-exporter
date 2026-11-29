@@ -800,6 +800,41 @@ def maps_directory_of_stem(stem: str) -> str:
     return directory
 
 
+MERGE_NORMALS = "rbr-merge-normal"
+
+
+def merge_by_distance(obj: bpy.types.Object) -> None:
+    """Merge the mesh's vertices by distance, as the editor's Merge by
+    Distance does, keeping its custom normals."""
+    view_layer = bpy.context.view_layer
+    mesh = obj.data
+    if view_layer is None or not isinstance(mesh, bpy.types.Mesh):
+        return
+    # Custom normals are stored relative to the faces around each vertex,
+    # which merging changes, so they're carried across as plain vectors.
+    normals = [0.0] * (len(mesh.loops) * 3)
+    mesh.corner_normals.foreach_get("vector", normals)
+    stash = narrow(
+        mesh.attributes.new(MERGE_NORMALS, "FLOAT_VECTOR", "CORNER"),
+        bpy.types.FloatVectorAttribute,
+    )
+    stash.data.foreach_set("vector", normals)
+    previous = view_layer.objects.active
+    view_layer.objects.active = obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles()
+    bpy.ops.object.mode_set(mode="OBJECT")
+    view_layer.objects.active = previous
+    stash = narrow(mesh.attributes[MERGE_NORMALS], bpy.types.FloatVectorAttribute)
+    normals = [0.0] * (len(mesh.loops) * 3)
+    stash.data.foreach_get("vector", normals)
+    mesh.attributes.remove(stash)
+    mesh.normals_split_custom_set(
+        [normals[i : i + 3] for i in range(0, len(normals), 3)]  # type: ignore[misc]
+    )
+
+
 def set_export_directory(stem: str) -> None:
     """Select the export directory that holds a stage stem, adding it to the
     preferences if it is not there yet."""
