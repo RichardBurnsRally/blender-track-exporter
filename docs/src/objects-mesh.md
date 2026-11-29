@@ -30,6 +30,11 @@ Only faces whose material's RBR Shader **Type** is **Interactive Object
 Visual** are exported as the visible mesh. An interactive object with none is
 skipped with a warning.
 
+An interactive object must have a scale of 1, including any scale from its
+parents or instancer: the game resets it to 1 as soon as the car touches the
+object. A scaled one is an export error; apply the scale to its mesh and its
+collision mesh instead.
+
 ## Static Shape Collision
 
 An invisible collision shape (no visible geometry). The mesh is stored once and
