@@ -56,6 +56,8 @@ empties.
 > Collision shapes have hard complexity limits in RBR: at most 30 vertices,
 > 84 edges and 56 triangles. This applies to static shapes and interactive
 > object collision meshes alike; a mesh over the limit is an export error.
+> A stage can have at most 8192 collision meshes, each mesh counting once
+> however many objects use it.
 > Keep these meshes simple.
 
 > The export rejects a static shape whose object name contains `CONE` or
