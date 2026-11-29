@@ -29,6 +29,11 @@ class RBR_OT_import_track(bpy.types.Operator):
         default=True,
     )
 
+    unscale_interactives: bpy.props.BoolProperty(  # type: ignore
+        name="Reset IO scales",
+        default=True,
+    )
+
     # TODO REMOVE
     join_colmesh: bpy.props.BoolProperty(  # type: ignore
         name="Join colmesh",
@@ -46,7 +51,9 @@ class RBR_OT_import_track(bpy.types.Operator):
 
     def execute(self, context: bpy.types.Context) -> OperatorReturn:
         if "run_import" in dir(rbr_blender_track_io):
-            rbr_blender_track_io.run_import(self.filepath, self.join_colmesh, self.weld)
+            rbr_blender_track_io.run_import(
+                self.filepath, self.join_colmesh, self.weld, self.unscale_interactives
+            )
             frame_all_and_set_clip(context)
             self.report({"INFO"}, "Import complete")
             return {"FINISHED"}
@@ -59,6 +66,7 @@ class RBR_OT_import_track(bpy.types.Operator):
     def draw(self, context: bpy.types.Context) -> None:
         ui = self.layout
         ui.prop(self, "weld")
+        ui.prop(self, "unscale_interactives")
         ui.prop(self, "join_colmesh")
         pass
 
