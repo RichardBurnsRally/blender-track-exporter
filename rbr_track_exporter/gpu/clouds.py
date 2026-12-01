@@ -167,9 +167,13 @@ views = [
 ]
 
 
-def load_cloud_texture(surface: SurfaceType, name: str) -> Optional[bytes]:
+class CloudsMissing(Exception):
+    pass
+
+
+def load_cloud_texture(surface: SurfaceType, name: str) -> bytes:
     if bpy.context.preferences is None or bpy.context.scene is None:
-        return None
+        raise CloudsMissing("no scene")
     prefs = narrow(
         bpy.context.preferences.addons[base_package].preferences,
         RBRAddonPreferences,
@@ -177,7 +181,7 @@ def load_cloud_texture(surface: SurfaceType, name: str) -> Optional[bytes]:
     export_to = bpy.context.scene.rbr_scene_settings.export_to
     export_dir = prefs.get_export_directory(export_to)
     if export_dir is None:
-        return None
+        raise CloudsMissing("no export directory set")
     try:
         rbz_path = os.path.join(export_dir, "Clouds_textures.rbz")
         with zipfile.ZipFile(rbz_path) as rbz:
@@ -200,10 +204,28 @@ def load_cloud_texture(surface: SurfaceType, name: str) -> Optional[bytes]:
                 with path.open(mode="rb") as file:
                     data: bytes = file.read()
                     return data
-            return None
-    except FileNotFoundError as e:
-        print("Missing clouds:", e)
-        return None
+            raise CloudsMissing(f"{name} not in {rbz_path}")
+    except FileNotFoundError:
+        raise CloudsMissing(f"{rbz_path} not found")
+
+
+def warn(message: str) -> None:
+    print(message)
+    if bpy.app.background:
+        return
+
+    def popup() -> None:
+        wm = bpy.context.window_manager
+        if wm is None or not wm.windows:
+            return
+
+        def draw(menu: bpy.types.UIPopupMenu, _context: bpy.types.Context) -> None:
+            menu.layout.label(text=message)
+
+        with bpy.context.temp_override(window=wm.windows[0]):
+            wm.popup_menu(draw, title="Clouds", icon="ERROR")
+
+    bpy.app.timers.register(popup)
 
 
 def render_offscreen(
@@ -250,11 +272,30 @@ def render_offscreen(
     return buffer
 
 
+def clear_clouds() -> None:
+    """An image node without an image is opaque black, which would hide the
+    sky, so keep transparent images instead."""
+    for name in (".rbr.clouds", ".rbr.clouds.depth"):
+        image = bpy.data.images.get(name)
+        if image is None:
+            image = bpy.data.images.new(
+                name, 1, 1, is_data=True, alpha=True, float_buffer=True
+            )
+        else:
+            image.scale(1, 1)
+        image.alpha_mode = "CHANNEL_PACKED"
+        image.pixels.foreach_set(np.zeros(4, dtype=np.float32))
+        image.pack()
+
+
 def draw_clouds(surface_type: SurfaceType, cloud_name: CloudName) -> None:
     # Load texture into image
     cloud_file = cloud_name.texture_name()
-    bytes = load_cloud_texture(surface_type, cloud_file)
-    if bytes is None:
+    try:
+        bytes = load_cloud_texture(surface_type, cloud_file)
+    except CloudsMissing as e:
+        warn(f"No clouds texture: {e}")
+        clear_clouds()
         return
     image = bpy.data.images.get(".rbr.clouds.texture")
     if image is not None:
