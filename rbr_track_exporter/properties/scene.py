@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, List, Optional, Set
+from typing import TYPE_CHECKING, Dict, List, Optional, Set
 
 import bpy
 from ..blender_utils import narrow, new_node, socket
@@ -563,10 +563,55 @@ class RBR_OT_remove_container_object(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def select_bake_objects(
+    context: bpy.types.Context,
+    materials: Set[bpy.types.Material],
+    uv_maps: Optional[Dict[bpy.types.Material, str]] = None,
+) -> int:
+    """Select (only) the objects using any of materials, making one active;
+    with uv_maps, also make each object's material's UV map active, as that
+    is the one baked into. The number selected."""
+    view_layer = context.view_layer
+    if view_layer is None:
+        return 0
+    selected = []
+    for object in view_layer.objects:
+        object.select_set(False)
+        if not isinstance(object.data, bpy.types.Mesh) or not object.visible_get():
+            continue
+        mats = [s.material for s in object.material_slots if s.material in materials]
+        if not mats:
+            continue
+        object.select_set(True)
+        selected.append(object)
+        if uv_maps is not None and mats[0] in uv_maps:
+            layer = object.data.uv_layers.get(uv_maps[mats[0]])
+            if layer is not None:
+                object.data.uv_layers.active = layer
+    if selected:
+        view_layer.objects.active = selected[0]
+    return len(selected)
+
+
+def image_uv_map(node: bpy.types.ShaderNodeTexImage) -> Optional[str]:
+    vector = node.inputs.get("Vector")
+    if vector is None or not vector.is_linked:
+        return None
+    source = vector.links[0].from_node
+    if isinstance(source, bpy.types.ShaderNodeUVMap):
+        return str(source.uv_map)
+    if isinstance(source, bpy.types.ShaderNodeAttribute):
+        return str(source.attribute_name)
+    return None
+
+
 class RBR_OT_prepare_for_shadow_texture_bake(bpy.types.Operator):
     bl_idname = "rbr.prepare_for_shadow_texture_bake"
     bl_label = "Prepare for shadow texture bake"
-    bl_description = "Prepare for shadow texture bake"
+    bl_description = (
+        "Select the objects whose shadow texture comes from an image in the "
+        "active tint set, and make those images the bake targets"
+    )
     bl_options = {"REGISTER", "UNDO"}
 
     def execute(self, context: bpy.types.Context) -> OperatorReturn:
@@ -575,10 +620,8 @@ class RBR_OT_prepare_for_shadow_texture_bake(bpy.types.Operator):
         rbr_scene: RBRSceneSettings = context.scene.rbr_scene_settings
         tint_set = rbr_scene.get_active_tint_set()
 
-        materials: set[bpy.types.Material] = set()
+        uv_maps: Dict[bpy.types.Material, str] = dict()
         for material in bpy.data.materials:
-            if not material.use_nodes:
-                continue
             if material.node_tree is None:
                 continue
             for node in material.node_tree.nodes:
@@ -589,80 +632,25 @@ class RBR_OT_prepare_for_shadow_texture_bake(bpy.types.Operator):
                 if shadow_input is None:
                     continue
                 for link in shadow_input.links:
-                    if not isinstance(link.from_node, ShaderNodeRBRTintSet):
-                        continue
-                    ts_input = link.from_node.inputs.get(tint_set.name.title())
-                    if ts_input is None:
-                        continue
-                    for link in ts_input.links:
-                        if isinstance(link.from_node, bpy.types.ShaderNodeTexImage):
-                            # The bake target must be both selected and active.
-                            for other in material.node_tree.nodes:
-                                other.select = False
-                            link.from_node.select = True
-                            material.node_tree.nodes.active = link.from_node
-                            materials.add(material)
+                    image_node = link.from_node
+                    if isinstance(image_node, ShaderNodeRBRTintSet):
+                        ts_input = image_node.inputs.get(tint_set.name.title())
+                        if ts_input is None or not ts_input.is_linked:
+                            continue
+                        image_node = ts_input.links[0].from_node
+                    if isinstance(image_node, bpy.types.ShaderNodeTexImage):
+                        # The bake target must be both selected and active.
+                        for other in material.node_tree.nodes:
+                            other.select = False
+                        image_node.select = True
+                        material.node_tree.nodes.active = image_node
+                        uv_maps[material] = image_uv_map(image_node) or ""
 
-        for object in bpy.data.objects:
-            object.select_set(False)
-            if not isinstance(object.data, bpy.types.Mesh):
-                continue
-            for mat in object.data.materials:
-                if mat in materials:
-                    object.select_set(True)
-                    break
-
-        return {"FINISHED"}
-
-
-class RBR_OT_prepare_for_shadow_vcol_bake(bpy.types.Operator):
-    bl_idname = "rbr.prepare_for_shadow_vcol_bake"
-    bl_description = "Prepare for shadow vertex color bake"
-    bl_label = "Prepare for shadow vertex color bake"
-    bl_options = {"REGISTER", "UNDO"}
-
-    def execute(self, context: bpy.types.Context) -> OperatorReturn:
-        if context.scene is None:
+        count = select_bake_objects(context, set(uv_maps), uv_maps)
+        if count == 0:
+            self.report({"WARNING"}, "No shadow images to bake")
             return {"CANCELLED"}
-        rbr_scene: RBRSceneSettings = context.scene.rbr_scene_settings
-        tint_set = rbr_scene.get_active_tint_set()
-
-        materials: dict[bpy.types.Material, str] = dict()
-        for material in bpy.data.materials:
-            if not material.use_nodes:
-                continue
-            if material.node_tree is None:
-                continue
-            for node in material.node_tree.nodes:
-                if not isinstance(node, shader_node.ShaderNodeRBR):
-                    continue
-                # vcol
-                vcol_input = node.inputs.get(shader_node.SHADER_GB_COLOR)
-                if vcol_input is None:
-                    continue
-                for link in vcol_input.links:
-                    if not isinstance(link.from_node, ShaderNodeRBRTintSet):
-                        continue
-                    ts_input = link.from_node.inputs.get(tint_set.name.title())
-                    if ts_input is None:
-                        continue
-                    for link in ts_input.links:
-                        if isinstance(link.from_node, bpy.types.ShaderNodeAttribute):
-                            materials[material] = link.from_node.attribute_name
-
-        for object in bpy.data.objects:
-            object.select_set(False)
-            if not isinstance(object.data, bpy.types.Mesh):
-                continue
-            for mat in object.data.materials:
-                if mat in materials:
-                    object.select_set(True)
-                    vcol_name = materials[mat]
-                    vcol_layer = object.data.attributes.get(vcol_name)
-                    if vcol_layer is not None:
-                        object.data.attributes.active_color = vcol_layer
-                    break
-
+        self.report({"INFO"}, f"Selected {count} objects")
         return {"FINISHED"}
 
 
@@ -682,11 +670,9 @@ def register() -> None:
     bpy.utils.register_class(RBR_OT_add_container_object)
     bpy.utils.register_class(RBR_OT_remove_container_object)
     bpy.utils.register_class(RBR_OT_prepare_for_shadow_texture_bake)
-    bpy.utils.register_class(RBR_OT_prepare_for_shadow_vcol_bake)
 
 
 def unregister() -> None:
-    bpy.utils.unregister_class(RBR_OT_prepare_for_shadow_vcol_bake)
     bpy.utils.unregister_class(RBR_OT_prepare_for_shadow_texture_bake)
     bpy.utils.unregister_class(RBR_OT_remove_container_object)
     bpy.utils.unregister_class(RBR_OT_add_container_object)

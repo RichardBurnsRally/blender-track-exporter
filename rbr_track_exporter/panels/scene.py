@@ -13,11 +13,10 @@ from ..properties.scene import (
     RBRExportMessage,
     RBRWorldWeatherPtr,
     RBRContainerObject,
-    RBR_OT_prepare_for_shadow_texture_bake,
-    RBR_OT_prepare_for_shadow_vcol_bake,
 )
 from .. import __package__ as base_package
 from .. import migration
+from .. import shadow_bake
 
 
 def draw_scene_settings(
@@ -282,22 +281,7 @@ def draw_tint_sets(
     ui_split(ui, "Active Tint Set").prop(scene_settings, "active_tint_set", text="")
 
     def draw_baking_tools(ui: bpy.types.UILayout) -> None:
-        textures = ui_split(ui, "Textures").row(align=True)
-        textures.operator(
-            RBR_OT_prepare_for_shadow_texture_bake.bl_idname, text="Prepare"
-        )
-        bake = textures.operator("object.bake", text="Bake")
-        bake.type = "DIFFUSE"
-        bake.pass_filter = {"DIRECT", "INDIRECT"}
-        bake.use_selected_to_active = False
-        bake.target = "IMAGE_TEXTURES"
-        vcols = ui_split(ui, "Vertex Colors").row(align=True)
-        vcols.operator(RBR_OT_prepare_for_shadow_vcol_bake.bl_idname, text="Prepare")
-        bake = vcols.operator("object.bake", text="Bake")
-        bake.type = "DIFFUSE"
-        bake.pass_filter = {"DIRECT", "INDIRECT"}
-        bake.use_selected_to_active = False
-        bake.target = "VERTEX_COLORS"
+        shadow_bake.draw(ui, context)
 
     panel(ui, "baking_tools", "Baking Tools", draw_baking_tools)
 

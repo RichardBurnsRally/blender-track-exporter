@@ -34,7 +34,7 @@ GETITEM = "    def __getitem__(self, key: int | str) -> typing.Any:"
 CONTAINS = "    def __contains__(self, key: str) -> bool: ..."
 
 CUSTOM_PROPS = {
-    "Scene": ["rbr_scene_settings", "rbr_addon_version"],
+    "Scene": ["rbr_scene_settings", "rbr_addon_version", "rbr_shadow_bake"],
     "Object": ["rbr_object_settings"],
     "World": ["rbr_world_settings"],
     "Curve": ["rbr_curve_settings"],

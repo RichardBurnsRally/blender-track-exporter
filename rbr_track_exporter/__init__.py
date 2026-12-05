@@ -60,6 +60,7 @@ from . import properties  # noqa: E402
 from . import physical_material_editor  # noqa: E402
 from . import shaders  # noqa: E402
 from . import recreate  # noqa: E402
+from . import shadow_bake  # noqa: E402
 
 from . import exporter  # noqa: E402
 from . import migration  # noqa: E402
@@ -95,6 +96,7 @@ def load_post_handler(
 modules = [
     preferences,
     properties,
+    shadow_bake,
     panels,
     gpu,
     daemons,
