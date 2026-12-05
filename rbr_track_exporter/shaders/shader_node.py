@@ -35,6 +35,9 @@ SHADER_GB_SHADOW_TEXTURE = "Shadow Texture"
 SHADER_GB_COLOR = "Color"
 SHADER_GB_BLEND = "Blend"
 SHADER_GB_SPECULAR_STRENGTH = "Specular Strength"
+SHADER_GB_SHADOW_STRENGTH = "Shadow Strength"
+# Hidden, set from the node's shadow mode: 1 to blend, 0 to multiply.
+SHADER_GB_SHADOW_BLEND = "Shadow Blend"
 SHADER_GB_COLLISION_SHADING = "Collision Shading"
 SHADER_GB_OUTPUT_SURFACE = "Surface"
 SHADER_GB_OUTPUT_COLOR = "Unlit Color"
@@ -159,9 +162,20 @@ def make_geom_block(
         node_tree, socket(inputs, SHADER_GB_SPECULAR_TEXTURE), BLACK
     ).color
     shadow_texture = socket(inputs, SHADER_GB_SHADOW_TEXTURE)
-    vcol_in = socket(inputs, SHADER_GB_COLOR)
+    color_in = socket(inputs, SHADER_GB_COLOR)
+    shadow_blend = socket(inputs, SHADER_GB_SHADOW_BLEND)
+    # Blending takes the light's value out of the colour, to blend it with
+    # the shadow texture.
+    vcol_in = rgb_select(
+        node_tree,
+        shadow_blend,
+        color_in,
+        rgb_to_hue_saturation(node_tree, color_in),
+    )
     vcol_alpha = socket(inputs, SHADER_GB_BLEND)
     specular_strength = socket(inputs, SHADER_GB_SPECULAR_STRENGTH)
+    vertex_shadow = rgb_to_value(node_tree, color_in)
+    shadow_strength = socket(inputs, SHADER_GB_SHADOW_STRENGTH)
 
     output_sockets = group_output(node_tree).inputs
     [output_surface, output_color, *_] = list(output_sockets)
@@ -203,12 +217,45 @@ def make_geom_block(
         node_tree, light_dir, beckmann_glossiness, specular_color, specular_strength
     )
 
-    # Add all contributions together
-    result = mix_rgb(node_tree, 1.0, texture_vcol, specular, "ADD", True)
-    shadow: bpy.types.NodeSocket = rgb_to_value(node_tree, shadow_texture)
-    shadow = float_clamp(node_tree, shadow)
-    shadow = linear_to_srgb(node_tree, shadow)
-    result = mix_rgb(node_tree, 1.0, result, shadow, "MULTIPLY", True)
+    # Multiplying, as in game, shadows by the shadow texture alone. Blending
+    # goes from the colour's value to the shadow texture by strength; export
+    # bakes it into the shadow map, which also shadows specular, or where
+    # strength is 0, into the vertex colour, which doesn't.
+    texture_shadow: bpy.types.NodeSocket = rgb_to_value(node_tree, shadow_texture)
+    texture_shadow = float_clamp(node_tree, texture_shadow)
+    texture_shadow = linear_to_srgb(node_tree, texture_shadow)
+    strength = float_clamp(node_tree, shadow_strength)
+    blended = float_add(
+        node_tree,
+        float_multiply(
+            node_tree, vertex_shadow, float_subtract(node_tree, 1.0, strength)
+        ),
+        float_multiply(node_tree, texture_shadow, strength),
+    )
+    shadow = float_select(node_tree, shadow_blend, texture_shadow, blended)
+    shadow_map = mix_rgb(
+        node_tree,
+        1.0,
+        mix_rgb(node_tree, 1.0, texture_vcol, specular, "ADD", True),
+        shadow,
+        "MULTIPLY",
+        True,
+    )
+    vertex_only = mix_rgb(
+        node_tree,
+        1.0,
+        mix_rgb(node_tree, 1.0, texture_vcol, shadow, "MULTIPLY", True),
+        specular,
+        "ADD",
+        True,
+    )
+    shadow_mapped = binary_math(
+        node_tree,
+        "MAXIMUM",
+        float_subtract(node_tree, 1.0, shadow_blend),
+        binary_math(node_tree, "GREATER_THAN", strength, 0.0),
+    )
+    result = rgb_select(node_tree, shadow_mapped, vertex_only, shadow_map)
     result = mix_rgb(
         node_tree, 1.0, result, scattering_coefficients.add_scattering, "ADD", True
     )
@@ -772,6 +819,8 @@ def create_sockets(
         input_vcol(SHADER_GB_COLOR, "Color", vertex_data)
         input_vcol(SHADER_GB_BLEND, "Float", vertex_data, 0, 1)
         input_vcol(SHADER_GB_SPECULAR_STRENGTH, "Float", vertex_data, 0, 1)
+        input_vcol(SHADER_GB_SHADOW_STRENGTH, "Float", vertex_data, 0, 1)
+        input_vcol(SHADER_GB_SHADOW_BLEND, "Float", vertex_data, 0, 1)
         collision_shading = input_vcol(
             SHADER_GB_COLLISION_SHADING, "Float", vertex_data, 0, 1
         )
@@ -856,6 +905,7 @@ def input_defaults(mesh_type: RBRMeshMaterialType) -> Dict[str, Any]:
             SHADER_GB_COLOR: WHITE,
             SHADER_GB_BLEND: 1,
             SHADER_GB_SPECULAR_STRENGTH: 1,
+            SHADER_GB_SHADOW_STRENGTH: 1,
             SHADER_GB_COLLISION_SHADING: 0.5,
         }
     if mesh_type is RBRMeshMaterialType.OBJECT_BLOCK:
@@ -895,6 +945,7 @@ class ShaderNodeRBR(bpy.types.ShaderNodeCustomGroup):
             if input is not None:
                 input.default_value = value
         self.update_collision_shading_socket(context)
+        self.update_shadow_blend_socket(context)
 
     mesh_type: bpy.props.EnumProperty(  # type: ignore
         items=[
@@ -918,6 +969,24 @@ class ShaderNodeRBR(bpy.types.ShaderNodeCustomGroup):
         name="Collision Mesh Only",
         description="Don't export the visual geometry",
     )
+    shadow_mode: bpy.props.EnumProperty(  # type: ignore
+        items=[
+            (
+                "MULTIPLY",
+                "Multiply",
+                "Multiply by the shadow texture, as the game does",
+            ),
+            (
+                "BLEND",
+                "Blend",
+                "Blend from the colour's value to the shadow texture by shadow "
+                "strength",
+            ),
+        ],
+        name="Shadows",  # noqa: F821
+        default="MULTIPLY",
+        update=lambda self, context: self.update_shadow_blend_socket(context),
+    )
     object_block_type: bpy.props.EnumProperty(  # type: ignore
         items=[(t.name, t.pretty(), t.description(), t.value) for t in ObjectBlockType],
         name="Object Block Type",  # noqa: F821
@@ -933,6 +1002,14 @@ class ShaderNodeRBR(bpy.types.ShaderNodeCustomGroup):
         if shading is not None:
             shading.hide = not self.is_geom_block_collision
 
+    def update_shadow_blend_socket(self, context: Optional[bpy.types.Context]) -> None:
+        if self.mesh_type != RBRMeshMaterialType.GEOM_BLOCK.name:
+            return
+        blend = self.inputs.get(SHADER_GB_SHADOW_BLEND)
+        if blend is not None:
+            blend.hide = True
+            blend.default_value = 1.0 if self.shadow_mode == "BLEND" else 0.0
+
     def init(self, context: Optional[bpy.types.Context]) -> None:
         # context appears to be 'None' here, not sure why
         self.width = 200
@@ -946,6 +1023,7 @@ class ShaderNodeRBR(bpy.types.ShaderNodeCustomGroup):
         layout.prop(self, "mesh_type")
         if self.mesh_type == RBRMeshMaterialType.GEOM_BLOCK.name:
             layout.prop(self, "geom_block_type", expand=True)
+            layout.prop(self, "shadow_mode")
             if self.geom_block_type == GeomBlockType.NEAR.name:
                 layout.prop(self, "is_geom_block_collision")
                 if self.is_geom_block_collision:

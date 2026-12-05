@@ -24,6 +24,7 @@ from .shaders.shader_node import (
     SHADER_GB_OUTPUT_COLOR,
     SHADER_GB_OUTPUT_SURFACE,
     SHADER_GB_SHADOW_TEXTURE,
+    SHADER_GB_SHADOW_STRENGTH,
     SHADER_GB_SPECULAR_STRENGTH,
     SHADER_GB_SPECULAR_TEXTURE,
     SHADER_GB_TEXTURE_1,
@@ -1365,6 +1366,10 @@ def reify_shader(
             blend=reify_attribute_or_float(input(SHADER_GB_BLEND), path, tint_set),
             specular_strength=reify_attribute_or_float(
                 input(SHADER_GB_SPECULAR_STRENGTH), path, tint_set
+            ),
+            shadow_blend=shader_node.shadow_mode == "BLEND",
+            shadow_strength=reify_attribute_or_float(
+                input(SHADER_GB_SHADOW_STRENGTH), path, tint_set
             ),
             collision_shading=reify_attribute_or_float(
                 input(SHADER_GB_COLLISION_SHADING), path, tint_set

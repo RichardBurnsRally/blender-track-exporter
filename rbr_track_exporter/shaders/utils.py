@@ -114,6 +114,22 @@ def rgb_to_value(
     return narrow(socket(node.outputs, "Blue"), bpy.types.NodeSocketFloat)
 
 
+def rgb_to_hue_saturation(
+    node_tree: bpy.types.NodeTree,
+    input: bpy.types.NodeSocket,
+) -> bpy.types.NodeSocketColor:
+    """The colour at full value."""
+    hsv = new_node(node_tree.nodes, bpy.types.ShaderNodeSeparateColor)
+    hsv.mode = "HSV"
+    node_tree.links.new(socket(hsv.inputs, "Color"), input)
+    node = new_node(node_tree.nodes, bpy.types.ShaderNodeCombineColor)
+    node.mode = "HSV"
+    node_tree.links.new(socket(node.inputs, "Red"), socket(hsv.outputs, "Red"))
+    node_tree.links.new(socket(node.inputs, "Green"), socket(hsv.outputs, "Green"))
+    socket(node.inputs, "Blue").default_value = 1.0
+    return narrow(socket(node.outputs, "Color"), bpy.types.NodeSocketColor)
+
+
 def float_clamp(
     node_tree: bpy.types.NodeTree,
     value: Union[float, bpy.types.NodeSocket],
