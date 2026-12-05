@@ -192,19 +192,31 @@ class RBRSceneSettings(bpy.types.PropertyGroup):
         return surface_types
 
     def __update_active_tint_set__(self, context: bpy.types.Context) -> None:
+        previous = next(
+            (t for t in TintSet if t.shader_value() == self.active_tint_set_int),
+            None,
+        )
         tint_set = self.get_active_tint_set()
         self.active_tint_set_int = tint_set.shader_value()
         self.update_world_context(context)
-        for obj in bpy.data.objects:
+        if previous is None or previous is tint_set:
+            return
+
+        def included(obj: bpy.types.Object, t: TintSet) -> bool:
             os = obj.rbr_object_settings
-            shown = any(
-                [
-                    tint_set is TintSet.MORNING and os.tint_set_morning,
-                    tint_set is TintSet.NOON and os.tint_set_noon,
-                    tint_set is TintSet.EVENING and os.tint_set_evening,
-                    tint_set is TintSet.OVERCAST and os.tint_set_overcast,
-                ]
+            return bool(
+                (t is TintSet.MORNING and os.tint_set_morning)
+                or (t is TintSet.NOON and os.tint_set_noon)
+                or (t is TintSet.EVENING and os.tint_set_evening)
+                or (t is TintSet.OVERCAST and os.tint_set_overcast)
             )
+
+        # Only objects in one of the two tint sets change, so hiding set by
+        # hand on the rest stays.
+        for obj in bpy.data.objects:
+            shown = included(obj, tint_set)
+            if shown == included(obj, previous):
+                continue
             obj.hide_render = not shown
             obj.hide_set(not shown)
 
