@@ -63,8 +63,9 @@ Assign the scene's special objects here:
   **Evening**, **Overcast**. At least one is required.
 - **Active Tint Set** — the tint set you are previewing/editing. Changing it
   updates viewport lighting and hides objects not assigned to it.
-- **Baking Tools** — helpers for baking shadows into textures or vertex colors
-  for the active tint set. See [Shadows](./shadows.md).
+- **Baking Tools** — sets up near geom blocks for baking shadows into a
+  shadow atlas, and bakes the active tint set's shadow textures. See
+  [Shadows](./shadows.md).
 - **{Tint Set} Weathers** — the list of weathers for the active tint set. Add a
   slot and assign a **World** to it; the World carries the sky/lighting.
   Selecting a slot makes its World the scene's world. Slots with no World are

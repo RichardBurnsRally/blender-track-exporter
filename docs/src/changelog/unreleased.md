@@ -1,5 +1,25 @@
 # Unreleased
 
+## New
+
+- **Blended shadows.** Geom Blocks' **Shadows** setting can **Blend** from
+  the vertex colour's value to the shadow texture by **Shadow Strength**,
+  keeping the colour's hue and saturation. Export bakes the blend into the
+  vertex colours and shadow maps.
+- **Shadow bake setup.** **Baking Tools** has five steps to set up near geom
+  blocks for baking and bake them: unwrap them into a square shadow atlas,
+  sized by shadow strength (which geometry nodes can write), create an atlas
+  per tint set, add a geometry nodes modifier reading the bake back onto the
+  vertices, wire the materials to them, and bake. **Check Exposure** shows
+  where your lights are bright enough for the bake to clip.
+
+## Changed
+
+- **Shadow maps are repacked on export.** The texels each exported triangle
+  reads are packed into new shadow maps, with nearby triangles sharing one,
+  whatever shadow images they came from. Each tint set only carries the
+  shadows its own geometry uses.
+
 ## Fixed
 
 - **Too many collision meshes.** Export now reports an error when a stage has

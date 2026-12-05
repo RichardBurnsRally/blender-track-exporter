@@ -43,7 +43,11 @@ Texture node.
   geom block can **Generate Collision Mesh** (the ground the car drives on), and
   then optionally be **Collision Mesh Only**, which skips the visual geometry.
   Collision meshes get a **Collision Shading** input (default 0.5) that is
-  written per vertex into the collision mesh.
+  written per vertex into the collision mesh. A Geom Block's **Shadows**
+  setting multiplies its **Color** by its **Shadow Texture**, as the game
+  does, or blends between them by **Shadow Strength**. The shadow bake setup
+  also uses **Shadow Strength** to decide how much shadow map each face gets. See
+  [Shadows](./shadows.md).
 - **Object Block** — **Object Block Type** is **Near**, **Far** or **Both**.
 
 For every type except Geom Block and Clipping Plane, the material's **Backface
