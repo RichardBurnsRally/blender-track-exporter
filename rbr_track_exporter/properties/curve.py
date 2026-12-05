@@ -55,6 +55,7 @@ def fixup_zfar(
             raise RuntimeError("No active scene")
         bpy.context.scene.collection.objects.link(zfar_obj)
         zfar_obj.empty_display_size = 300
+        zfar_obj.hide_render = True
         zfar_obj.parent = driveline_obj
     zfar_obj.show_in_front = True
     zfar_obj.empty_display_type = "CIRCLE"
