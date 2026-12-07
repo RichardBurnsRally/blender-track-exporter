@@ -12,6 +12,9 @@
   per tint set, add a geometry nodes modifier reading the bake back onto the
   vertices, wire the materials to them, and bake. **Check Exposure** shows
   where your lights are bright enough for the bake to clip.
+- **Split LBS for NGP** export option, on by default. It writes the stage's
+  geometry to a `.lb2` next to the `.lbs`, as NGP's `splitlbs` tool does, so
+  NGP can load big stages. See [Exporting](../exporting.md#options).
 
 ## Changed
 
