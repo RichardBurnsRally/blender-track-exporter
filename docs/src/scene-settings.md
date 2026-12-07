@@ -29,6 +29,9 @@ work. After migrating, an **Optional migrations are available** box offers
   (`.rbz`). Turning it off makes the export faster but the archive bigger.
 - **Split LBS for NGP** (on by default) — writes the stage's geometry to a
   `.lb2` next to the `.lbs` for NGP's loader. See [Exporting](./exporting.md).
+- **Centre stage** (on by default) — moves the exported stage across the
+  ground so the driveline is centred on the origin. See
+  [Exporting](./exporting.md).
 - **Simplify shadows (experimental)** (off by default) — deduplicates and
   atlases the shadow maps on export, with **Dedup Threshold** and **Gradient
   Threshold** shown while it's on. See [Shadows](./shadows.md).

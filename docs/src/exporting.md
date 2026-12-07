@@ -30,6 +30,10 @@ These sit above the **Export** button in Export Settings:
   needing one huge block of memory. The game can't load a split stage without
   NGP. With this off, any `.lb2` left from an earlier export is deleted,
   because NGP would otherwise load the old geometry from it.
+- **Centre stage** (on by default) — moves the stage across the ground so the
+  middle of the driveline's bounding box is at the origin of the exported
+  files, rounded to whole metres. Far from the origin, the physics loses
+  precision. Only the exported files move, not the scene.
 - **Keep existing pacenotes** (off by default) — takes the pacenotes from the
   `.dls` files already in the export folder instead of the driveline. Use this
   after editing pacenotes in another tool. Start, splits, finish and end of
