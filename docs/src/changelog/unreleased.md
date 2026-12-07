@@ -15,6 +15,10 @@
 - **Split LBS for NGP** export option, on by default. It writes the stage's
   geometry to a `.lb2` next to the `.lbs`, as NGP's `splitlbs` tool does, so
   NGP can load big stages. See [Exporting](../exporting.md#options).
+- **Centre stage** export option, on by default. It moves the exported stage
+  across the ground, never up or down, so the driveline is centred on the
+  origin, which keeps the physics precise. See
+  [Exporting](../exporting.md#options).
 
 ## Changed
 
