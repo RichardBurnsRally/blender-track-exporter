@@ -24,6 +24,12 @@ These sit above the **Export** button in Export Settings:
 
 - **Compress textures** (on by default) — turn off for a faster export and a
   bigger textures archive. See [Scene Settings](./scene-settings.md).
+- **Split LBS for NGP** (on by default) — writes the stage's geometry (its
+  visible objects, geom blocks and object blocks) to a `.lb2` next to the
+  `.lbs`, as NGP's `splitlbs` tool does. NGP then loads big stages without
+  needing one huge block of memory. The game can't load a split stage without
+  NGP. With this off, any `.lb2` left from an earlier export is deleted,
+  because NGP would otherwise load the old geometry from it.
 - **Keep existing pacenotes** (off by default) — takes the pacenotes from the
   `.dls` files already in the export folder instead of the driveline. Use this
   after editing pacenotes in another tool. Start, splits, finish and end of
@@ -42,7 +48,8 @@ directory, and writes into it:
 
 - `Tracks<ID>.ini`, `TrackSettings<ID>.ini` and `TextureFilenameMap<ID>.ini`.
 - For each enabled tint set, `track-<ID>_<M|N|E|O>` with the extensions `.trk`,
-  `.dls`, `.fnc`, `.lbs`, `.col`, `.mat` and `.ini`, plus the textures archive
+  `.dls`, `.fnc`, `.lbs`, `.col`, `.mat` and `.ini` (and `.lb2` when **Split
+  LBS for NGP** is on), plus the textures archive
   `track-<ID>_<M|N|E|O>_textures.rbz`.
 - A `CustomData` folder, only if fences use custom textures.
 

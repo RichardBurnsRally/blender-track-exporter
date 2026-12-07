@@ -27,6 +27,8 @@ work. After migrating, an **Optional migrations are available** box offers
   **Snow**.
 - **Compress textures** (on by default) — compresses the textures archive
   (`.rbz`). Turning it off makes the export faster but the archive bigger.
+- **Split LBS for NGP** (on by default) — writes the stage's geometry to a
+  `.lb2` next to the `.lbs` for NGP's loader. See [Exporting](./exporting.md).
 - **Simplify shadows (experimental)** (off by default) — deduplicates and
   atlases the shadow maps on export, with **Dedup Threshold** and **Gradient
   Threshold** shown while it's on. See [Shadows](./shadows.md).
