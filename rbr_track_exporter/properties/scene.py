@@ -391,6 +391,16 @@ class RBRSceneSettings(bpy.types.PropertyGroup):
         ),
         default=True,
     )
+    split_lbs: bpy.props.BoolProperty(  # type: ignore
+        name="Split LBS for NGP",
+        description=(
+            "Write the stage's geometry to a separate .lb2 next to the .lbs, as "
+            "NGP's splitlbs tool does. NGP then loads big stages without needing "
+            "one huge block of memory. The game can't load a split stage "
+            "without NGP"
+        ),
+        default=True,
+    )
     keep_existing_pacenotes: bpy.props.BoolProperty(  # type: ignore
         name="Keep existing pacenotes",
         description="Don't overwrite pacenotes in the export folder's .dls files",
