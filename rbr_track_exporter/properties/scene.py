@@ -401,6 +401,15 @@ class RBRSceneSettings(bpy.types.PropertyGroup):
         ),
         default=True,
     )
+    centre_stage: bpy.props.BoolProperty(  # type: ignore
+        name="Centre stage",
+        description=(
+            "Move the stage across the ground so the middle of the driveline is "
+            "at the origin of the exported files. Stages far from the origin "
+            "lose precision in the physics"
+        ),
+        default=True,
+    )
     keep_existing_pacenotes: bpy.props.BoolProperty(  # type: ignore
         name="Keep existing pacenotes",
         description="Don't overwrite pacenotes in the export folder's .dls files",

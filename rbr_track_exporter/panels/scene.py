@@ -70,6 +70,7 @@ def draw_export_settings(
     box = ui.box()
     box.prop(scene_settings, "compress_textures")
     box.prop(scene_settings, "split_lbs")
+    box.prop(scene_settings, "centre_stage")
     box.prop(scene_settings, "keep_existing_pacenotes")
     box.prop(scene_settings, "simplify_shadows")
     if scene_settings.simplify_shadows:

@@ -319,6 +319,7 @@ class RBR_OT_export_track(bpy.types.Operator):
             scene_settings.compress_textures,
             scene_settings.keep_existing_pacenotes,
             scene_settings.split_lbs,
+            scene_settings.centre_stage,
         )
         errors = "1 error" if num_errors == 1 else f"{num_errors} errors"
         warnings = "1 warning" if num_warnings == 1 else f"{num_warnings} warnings"

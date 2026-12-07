@@ -54,6 +54,9 @@ class RBR_OT_import_track(bpy.types.Operator):
             rbr_blender_track_io.run_import(
                 self.filepath, self.join_colmesh, self.weld, self.unscale_interactives
             )
+            if context.scene is not None:
+                # An imported stage exports where the original was.
+                context.scene.rbr_scene_settings.centre_stage = False
             frame_all_and_set_clip(context)
             self.report({"INFO"}, "Import complete")
             return {"FINISHED"}
