@@ -2,7 +2,9 @@
 
 Ready-made objects to append into a stage.
 
-## Start Clock [⭳ (blend)](./assets/start-clock.blend)
+## Start Clock
+
+[Download start-clock.blend](./assets/start-clock.blend)
 
 The countdown clock on its tripod, set up as an
 [interactive object](./objects-mesh.md#interactive-object) with its collision
