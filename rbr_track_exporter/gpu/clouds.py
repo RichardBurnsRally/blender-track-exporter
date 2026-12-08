@@ -272,18 +272,22 @@ def render_offscreen(
     return buffer
 
 
+def new_clouds_image(name: str, width: int, height: int) -> bpy.types.Image:
+    old = bpy.data.images.get(name)
+    if old is not None:
+        bpy.data.images.remove(old)
+    image = bpy.data.images.new(
+        name, width, height, is_data=True, alpha=True, float_buffer=True
+    )
+    image.alpha_mode = "CHANNEL_PACKED"
+    return image
+
+
 def clear_clouds() -> None:
     """An image node without an image is opaque black, which would hide the
     sky, so keep transparent images instead."""
     for name in (".rbr.clouds", ".rbr.clouds.depth"):
-        image = bpy.data.images.get(name)
-        if image is None:
-            image = bpy.data.images.new(
-                name, 1, 1, is_data=True, alpha=True, float_buffer=True
-            )
-        else:
-            image.scale(1, 1)
-        image.alpha_mode = "CHANNEL_PACKED"
+        image = new_clouds_image(name, 1, 1)
         image.pixels.foreach_set(np.zeros(4, dtype=np.float32))
         image.pack()
 
@@ -302,6 +306,7 @@ def draw_clouds(surface_type: SurfaceType, cloud_name: CloudName) -> None:
         bpy.data.images.remove(image)
     with tempfile.NamedTemporaryFile(delete=False) as tmp:
         tmp.write(bytes)
+        tmp.flush()
         image = bpy.data.images.load(tmp.name)
         image.name = ".rbr.clouds.texture"
         colorspace = image.colorspace_settings
@@ -315,14 +320,7 @@ def draw_clouds(surface_type: SurfaceType, cloud_name: CloudName) -> None:
     # Render clouds
     SIZE = 2048
     buffer = render_offscreen(SIZE, cloud_name, data, data.shader, (0.0, 0.0, 0.0, 0.0))
-    image = bpy.data.images.get(".rbr.clouds")
-    if image is not None:
-        image.scale(SIZE * 6, SIZE)
-    else:
-        image = bpy.data.images.new(
-            ".rbr.clouds", SIZE * 6, SIZE, is_data=True, alpha=True, float_buffer=True
-        )
-    image.alpha_mode = "CHANNEL_PACKED"
+    image = new_clouds_image(".rbr.clouds", SIZE * 6, SIZE)
     buffer.dimensions = SIZE * 6 * SIZE * 4
     buf = np.frombuffer(buffer, dtype=np.float32)
     image.pixels.foreach_set(buf)
@@ -333,22 +331,7 @@ def draw_clouds(surface_type: SurfaceType, cloud_name: CloudName) -> None:
     depth_buffer = render_offscreen(
         SIZE, cloud_name, data, data.depth_shader, (0.0, 0.0, 0.0, 0.0)
     )
-    image = bpy.data.images.get(".rbr.clouds.depth")
-    if image is not None and image.alpha_mode != "CHANNEL_PACKED":
-        bpy.data.images.remove(image)
-        image = bpy.data.images.get(".rbr.clouds.depth")
-    if image is not None:
-        image.scale(SIZE * 6, SIZE)
-    else:
-        image = bpy.data.images.new(
-            ".rbr.clouds.depth",
-            SIZE * 6,
-            SIZE,
-            is_data=True,
-            alpha=True,
-            float_buffer=True,
-        )
-        image.alpha_mode = "CHANNEL_PACKED"
+    image = new_clouds_image(".rbr.clouds.depth", SIZE * 6, SIZE)
     depth_buffer.dimensions = SIZE * 6 * SIZE * 4
     buf = np.frombuffer(depth_buffer, dtype=np.float32)
     r, g, b, a = np.hsplit(buf.reshape((SIZE * 6 * SIZE, 4)), 4)
