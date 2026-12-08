@@ -20,6 +20,7 @@
 - [Materials & Shading](./materials.md)
 - [Physical Materials (Collision)](./physical-materials.md)
 - [Shadows](./shadows.md)
+- [Assets](./stage-assets.md)
 
 # Workflow
 
