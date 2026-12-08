@@ -181,6 +181,9 @@ def draw_track_objects(
     ui_split(ui, "Car Location").prop(
         scene_settings, "car_location", text="", placeholder="Empty"
     )
+    ui_split(ui, "Altitude Marker").prop(
+        scene_settings, "altitude_marker", text="", placeholder="Empty"
+    )
     # TODO checks
     ui_split(ui, "Brake Wall").prop(
         scene_settings, "brake_wall", text="", placeholder="Curve"

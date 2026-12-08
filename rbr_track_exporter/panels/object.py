@@ -48,6 +48,8 @@ def draw_object_settings(
     object_settings: RBRObjectSettings = obj.rbr_object_settings
     if obj == scene_settings.car_location:
         draw_car_location(ui)
+    elif obj == scene_settings.altitude_marker:
+        draw_altitude_marker(ui, scene_settings)
     elif obj.parent is not None and obj.parent == scene_settings.driveline:
         draw_zfar(ui)
     elif obj == scene_settings.brake_wall:
@@ -82,6 +84,15 @@ def draw_car_location(
 ) -> None:
     box = ui.box()
     box.label(text="Car Location", icon="AUTO")
+
+
+def draw_altitude_marker(
+    ui: bpy.types.UILayout,
+    scene_settings: RBRSceneSettings,
+) -> None:
+    box = ui.box()
+    box.label(text="Altitude Marker", icon="EMPTY_SINGLE_ARROW")
+    ui_split(ui, "Altitude").prop(scene_settings, "altitude", text="")
 
 
 def draw_zfar(

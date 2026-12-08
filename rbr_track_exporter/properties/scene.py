@@ -469,6 +469,30 @@ class RBRSceneSettings(bpy.types.PropertyGroup):
         poll=poll_car_location,
     )
 
+    def poll_altitude_marker(self, object: bpy.types.Object) -> bool:
+        return object.data is None
+
+    altitude_marker: bpy.props.PointerProperty(  # type: ignore
+        name="Altitude Marker",
+        description=(
+            "An Empty anywhere on the stage. Export moves the stage up or down "
+            "so the marker is at its Altitude. Without one, heights are "
+            "exported as they are"
+        ),
+        type=bpy.types.Object,
+        poll=poll_altitude_marker,
+    )
+    altitude: bpy.props.FloatProperty(  # type: ignore
+        name="Altitude",
+        description=(
+            "The height the Altitude Marker is exported at. NGP takes the "
+            "altitude from the exported heights"
+        ),
+        default=0.0,
+        subtype="DISTANCE",
+        unit="LENGTH",
+    )
+
     def poll_brake_wall(self, object: bpy.types.Object) -> bool:
         if not isinstance(object.data, bpy.types.Curve):
             return False
