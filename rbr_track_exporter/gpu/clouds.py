@@ -292,18 +292,40 @@ def clear_clouds() -> None:
         image.pack()
 
 
-def draw_clouds(surface_type: SurfaceType, cloud_name: CloudName) -> None:
-    # Load texture into image
-    cloud_file = cloud_name.texture_name()
+def cloud_texture_image(
+    surface_type: SurfaceType, cloud_name: CloudName
+) -> Optional[bpy.types.Image]:
+    """The stage's own cloud image, else the game's texture, as an image whose
+    pixels go to the GPU unconverted."""
+    old = bpy.data.images.get(".rbr.clouds.texture")
+    if old is not None:
+        bpy.data.images.remove(old)
+    scene = bpy.context.scene
+    custom = None
+    if scene is not None:
+        custom = scene.rbr_scene_settings.custom_clouds.image(surface_type, cloud_name)
+    if custom is not None:
+        width, height = custom.size
+        if width == 0 or height == 0:
+            warn(f"Cloud image {custom.name} has no pixels")
+            return None
+        pixels = np.empty(width * height * 4, dtype=np.float32)
+        custom.pixels.foreach_get(pixels)
+        image = bpy.data.images.new(
+            ".rbr.clouds.texture",
+            width,
+            height,
+            alpha=True,
+            float_buffer=True,
+            is_data=True,
+        )
+        image.pixels.foreach_set(pixels)
+        return image
     try:
-        bytes = load_cloud_texture(surface_type, cloud_file)
+        bytes = load_cloud_texture(surface_type, cloud_name.texture_name())
     except CloudsMissing as e:
         warn(f"No clouds texture: {e}")
-        clear_clouds()
-        return
-    image = bpy.data.images.get(".rbr.clouds.texture")
-    if image is not None:
-        bpy.data.images.remove(image)
+        return None
     with tempfile.NamedTemporaryFile(delete=False) as tmp:
         tmp.write(bytes)
         tmp.flush()
@@ -312,6 +334,14 @@ def draw_clouds(surface_type: SurfaceType, cloud_name: CloudName) -> None:
         colorspace = image.colorspace_settings
         if colorspace is not None:
             colorspace.is_data = True
+    return image
+
+
+def draw_clouds(surface_type: SurfaceType, cloud_name: CloudName) -> None:
+    image = cloud_texture_image(surface_type, cloud_name)
+    if image is None:
+        clear_clouds()
+        return
     data = gpu_data()
     data.shader.bind()
     texture = gpu.texture.from_image(image)

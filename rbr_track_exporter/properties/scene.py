@@ -11,6 +11,7 @@ from ..shaders.tint_set import ShaderNodeRBRTintSet
 from ..physical_material_editor import editor as material_map_editor
 from .curve import fixup_driveline_obj, fixup_brake_wall_object
 from ..properties.world import RBRWorldSettings
+from .clouds import RBRCustomClouds
 from ..gpu.clouds import draw_clouds
 
 if TYPE_CHECKING:
@@ -114,6 +115,9 @@ class RBRExportMessage(bpy.types.PropertyGroup):
 
 
 class RBRSceneSettings(bpy.types.PropertyGroup):
+    custom_clouds: bpy.props.PointerProperty(  # type: ignore
+        type=RBRCustomClouds,
+    )
     geom_block_specular_glossiness: bpy.props.FloatProperty(  # type: ignore
         name="Geom Block Specular Glossiness",
         default=12.0,

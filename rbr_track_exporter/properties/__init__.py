@@ -1,4 +1,5 @@
 from . import camera
+from . import clouds
 from . import collision
 from . import curve
 from . import fence
@@ -16,11 +17,13 @@ def register() -> None:
     curve.register()
     mesh.register()
     world.register()
+    clouds.register()
     scene.register()
 
 
 def unregister() -> None:
     scene.unregister()
+    clouds.unregister()
     world.unregister()
     mesh.unregister()
     curve.unregister()

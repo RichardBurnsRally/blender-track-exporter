@@ -2,6 +2,7 @@ import bpy
 
 from ..properties.scene import RBRSceneSettings
 from ..properties.world import RBRWorldSettings
+from ..properties.clouds import CLOUD_TEXTURES
 from ..blender_utils import panel, ui_split, Checks
 
 
@@ -115,6 +116,17 @@ def draw_world_settings(ui: bpy.types.UILayout, world: bpy.types.World) -> None:
             world_settings, "sun_offset", slider=True, text=""
         )
 
+    def custom_clouds(ui: bpy.types.UILayout) -> None:
+        box = ui.box()
+        box.label(icon="WORLD", text="Global setting")
+        for surface_type in scene_settings.selected_surface_types():
+            textures = scene_settings.custom_clouds.textures(surface_type)
+            col = box.column()
+            col.label(text=surface_type.pretty())
+            for attr, label in CLOUD_TEXTURES:
+                ui_split(col, label).template_ID(textures, attr, open="image.open")
+        box.operator("rbr.refresh_sky", icon="FILE_REFRESH")
+
     def objects(ui: bpy.types.UILayout) -> None:
         ui_split(ui, "Ambient").prop(world_settings, "ambient", text="")
         ui_split(ui, "Car Ambient Lighting").prop(
@@ -154,6 +166,13 @@ def draw_world_settings(ui: bpy.types.UILayout, world: bpy.types.World) -> None:
         )
         panel(ui, "rbr_world_ground_panel", title="Ground", draw_content=ground)
         panel(ui, "rbr_world_sky_panel", title="Sky", draw_content=sky)
+        panel(
+            ui,
+            "rbr_world_custom_clouds_panel",
+            title="Custom Clouds",
+            draw_content=custom_clouds,
+            default_closed=not scene_settings.custom_clouds.has_images(),
+        )
         panel(ui, "rbr_world_objects_panel", title="Other", draw_content=objects)
 
     panel(ui, "rbr_world_track_panel", title="Track Settings", draw_content=track_panel)
