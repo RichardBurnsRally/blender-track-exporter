@@ -821,11 +821,19 @@ def merge_by_distance(obj: bpy.types.Object) -> None:
     )
     stash.data.foreach_set("vector", normals)
     previous = view_layer.objects.active
+    # Edit mode takes in every selected mesh, not just the active one.
+    selected = [o for o in view_layer.objects if o.select_get()]
+    for o in selected:
+        o.select_set(False)
+    obj.select_set(True)
     view_layer.objects.active = obj
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.mesh.remove_doubles()
     bpy.ops.object.mode_set(mode="OBJECT")
+    obj.select_set(False)
+    for o in selected:
+        o.select_set(True)
     view_layer.objects.active = previous
     stash = narrow(mesh.attributes[MERGE_NORMALS], bpy.types.FloatVectorAttribute)
     normals = [0.0] * (len(mesh.loops) * 3)
