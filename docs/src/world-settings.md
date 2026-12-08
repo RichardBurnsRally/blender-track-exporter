@@ -34,15 +34,16 @@ Toggle **Use Fog** to enable the fog panel:
 
 The main panel for sun and atmosphere.
 
-- **Cloud Name** — the cloud texture set. The preview reads the cloud textures
-  from `Clouds_textures.rbz` in the export directory, for the active surface
-  type, so it needs **Export To** set.
+- **Cloud Name** — the cloud texture set. The preview reads the game's cloud
+  textures from `Clouds_textures.rbz` in the export directory, for the active
+  surface type, so it needs **Export To** set unless the texture is one of
+  the stage's [Custom Clouds](#custom-clouds).
 - **Sun** — point this at a Sun light object to take the light direction from
   its rotation. **Light Direction** then follows the sun as you rotate it and
   is greyed out; otherwise set **Light Direction** by hand.
 - **Sun Intensity** — overall sunlight strength.
 
-It contains three sub-panels:
+It contains four sub-panels:
 
 ### Ground
 
@@ -65,6 +66,25 @@ and the box below it turns red when that is more than 0.2 away from 1.0:
 Atmospheric scattering and skybox tuning: **Greenstein Value**,
 **Inscattering**, **Mie Multiplier**, **Rayleigh Multiplier**, **Cloud Scale**,
 **Skybox Scale**, **Turbidity**, **Sun Offset**.
+
+### Custom Clouds
+
+The stage's own cloud textures, in place of the game's. This is a global
+(whole-stage) setting: every weather's **Cloud Name** picks from the same
+textures.
+
+There is an image slot for each of the game's seven cloud textures, for each
+surface type the stage has. **Clouded**, **Overcast**, **Partly Clouded** and
+**Precipitation PC** each serve two cloud names; the `02` variants share them.
+
+- An empty **Damp** or **Wet** slot uses the **Dry** image.
+- An empty **Dry** slot uses the game's own texture.
+
+Export fills the empty slots from the game's `Clouds_textures.rbz`, so it
+needs that in the export directory. Other stages keep the game's clouds.
+
+The sky preview redraws when a slot changes. After editing or reloading one
+of the images, press **Refresh Sky**.
 
 ### Other
 

@@ -23,6 +23,10 @@
   **Altitude**. Export moves the stage up or down so the marker is at that
   height, which NGP shows as the altitude. See
   [Scene Settings](../scene-settings.md#track-objects).
+- **Custom Clouds.** Image slots under **World Settings ▸ Track Settings**
+  for the stage's own cloud textures, per surface type. Export writes them
+  with the stage, so they don't replace the game's clouds on other stages.
+  See [World Settings](../world-settings.md#custom-clouds).
 
 ## Changed
 
