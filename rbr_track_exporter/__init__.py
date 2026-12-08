@@ -49,6 +49,8 @@ def _load_native_module() -> None:
     except Exception as e:
         del sys.modules[name]
         print(f"RBR Addon: failed to load {filename}: {e}")
+        return
+    module.set_assets_dir(os.path.join(os.path.dirname(__file__), "assets"))
 
 
 _load_native_module()
