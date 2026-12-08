@@ -50,6 +50,11 @@ Assign the scene's special objects here:
   inline. See
   [The Driveline](./objects-driveline.md).
 - **Car Location** — an Empty marking where the car spawns. Required.
+- **Altitude Marker** — an Empty anywhere on the stage, with an **Altitude**
+  set in its Object Properties. Export moves the whole stage up or down so the
+  marker is at that height, which NGP shows as the altitude. This works with
+  or without **Centre stage**. Without a marker, heights are exported as they
+  are.
 - **Brake Wall** — a curve defining the invisible boundary wall. See
   [Fences & Brake Walls](./objects-fences.md).
 - **Registration Zone** — an Empty.

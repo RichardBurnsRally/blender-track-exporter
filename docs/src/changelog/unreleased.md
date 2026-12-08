@@ -19,6 +19,10 @@
   across the ground, never up or down, so the driveline is centred on the
   origin, which keeps the physics precise. See
   [Exporting](../exporting.md#options).
+- **Altitude Marker.** An Empty assigned under **Track Objects**, with an
+  **Altitude**. Export moves the stage up or down so the marker is at that
+  height, which NGP shows as the altitude. See
+  [Scene Settings](../scene-settings.md#track-objects).
 
 ## Changed
 

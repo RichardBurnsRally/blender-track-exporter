@@ -13,6 +13,8 @@ panel just confirms its role:
 - **Car Location** — the car spawn point (an Empty). The addon sets it to an
   Arrows display with a fixed, locked scale; its world position and rotation
   are exported.
+- **Altitude Marker** — an Empty, with the **Altitude** its height is
+  exported at. See [Scene Settings](./scene-settings.md#track-objects).
 - **Brake Wall** — the boundary wall curve (see
   [Fences & Brake Walls](./objects-fences.md)).
 - **Registration Zone** — an Empty. The addon gives it a Sphere display and a
