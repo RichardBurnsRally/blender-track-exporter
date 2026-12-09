@@ -29,6 +29,7 @@
 
 # Changelog
 
+- [1.0.0-rc.7](./changelog/1.0.0-rc.7.md)
 - [1.0.0-rc.6](./changelog/1.0.0-rc.6.md)
 - [1.0.0-rc.5](./changelog/1.0.0-rc.5.md)
 - [1.0.0-rc.4](./changelog/1.0.0-rc.4.md)
