@@ -127,7 +127,7 @@ into the dry maps is wet in both. Materials without a wetness, such as rocks,
 water or undefined cells, are copied as they are.
 
 New textures start with every damp and wet condition automatic. Textures from
-imported tracks, migrated files and earlier versions of the addon start
+migrated files and earlier versions of the addon start
 manual. Switch conditions with the links in the **RBR Material Maps** panel;
 switching one on
 replaces its maps and fallback with ones derived from dry.

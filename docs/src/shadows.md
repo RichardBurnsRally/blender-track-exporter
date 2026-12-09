@@ -9,8 +9,7 @@ export-time pass to keep the shadow data small.
 A Geom Block's **Shadows** setting picks how its **Color** and **Shadow
 Texture** combine:
 
-- **Multiply** (the default) multiplies them, as the game does. Imported
-  stages use it.
+- **Multiply** (the default) multiplies them, as the game does.
 - **Blend** splits the light in **Color** into its value (brightest channel)
   and its hue and saturation. **Shadow Strength** blends from that value to
   the shadow texture: 0 uses only the colour's value, 1 only the shadow
@@ -66,9 +65,9 @@ set up).
    faces.
 
    Where **Shadow Strength** isn't fed by anything, it's read from the
-   **Strength Attribute** (default `shadow-strength`, the one imported stages
-   have), added to meshes without one, filled with **Missing Strength**; paint
-   it to say where shadows need detail. It's read after the object's
+   **Strength Attribute** (default `shadow-strength`), added to meshes
+   without one, filled with **Missing Strength**; paint it to say where
+   shadows need detail. It's read after the object's
    modifiers, so a geometry nodes modifier can write it, for example fading
    it with distance from the driveline, as long as no modifier changes the
    faces.
@@ -107,11 +106,10 @@ set up).
 Every step skips materials whose **Shadow Texture** is already fed by
 something else, and wiring leaves **Color** and **Shadow Strength** alone
 where something else feeds them. Turn on **Inputs ▸ Replace Existing** (under
-Set Up Geometry) to disconnect those and wire the bake in instead (handy on
-imported stages); unwrapping follows it too, to know which materials get set
-up. Objects with a non-UV attribute of the **UV Map**'s name, such as imported
-stages' `shadow-uv`, are skipped unless **UV Attribute ▸ Replace Non-UV**
-(under Set Up Texture Atlas) is on. Linked objects are skipped too. Hidden objects, such as other tint sets' after switching the **Active
+Set Up Geometry) to disconnect those and wire the bake in instead; unwrapping
+follows it too, to know which materials get set up. Objects with a non-UV
+attribute of the **UV Map**'s name are skipped unless **UV Attribute ▸ Replace
+Non-UV** (under Set Up Texture Atlas) is on. Linked objects are skipped too. Hidden objects, such as other tint sets' after switching the **Active
 Tint Set**, are set up all the same, as every tint set shares the one UV map;
 only **Bake** works on the active tint set alone.
 
