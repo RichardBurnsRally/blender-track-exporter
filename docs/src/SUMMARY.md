@@ -29,7 +29,7 @@
 
 # Changelog
 
-- [Unreleased](./changelog/unreleased.md)
+- [1.0.0-rc.8](./changelog/1.0.0-rc.8.md)
 - [1.0.0-rc.7](./changelog/1.0.0-rc.7.md)
 - [1.0.0-rc.6](./changelog/1.0.0-rc.6.md)
 - [1.0.0-rc.5](./changelog/1.0.0-rc.5.md)
