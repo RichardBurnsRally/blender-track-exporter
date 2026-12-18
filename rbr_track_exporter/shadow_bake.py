@@ -81,8 +81,15 @@ class RBRShadowBakeSettings(bpy.types.PropertyGroup):
     margin: bpy.props.IntProperty(  # type: ignore
         name="Margin",
         description="Pixels between UV islands",
-        default=2,
+        default=3,
         min=0,
+        max=64,
+    )
+    bake_margin: bpy.props.IntProperty(  # type: ignore
+        name="Bake Margin",
+        description="Pixels the bake fills around faces from adjacent faces",
+        default=2,
+        min=ZERO_CELL // 2,
         max=64,
     )
     include_any: bpy.props.BoolProperty(  # type: ignore
@@ -1655,12 +1662,6 @@ STAGES = (
 )
 
 
-def bake_margin(settings: "RBRShadowBakeSettings") -> int:
-    """Pixels the bake fills around faces: the gaps between islands, and the
-    rings of the cells around faces too weak for an island."""
-    return max(int(settings.margin), ZERO_CELL // 2)
-
-
 def draw(ui: bpy.types.UILayout, context: bpy.types.Context) -> None:
     scene = context.scene
     if scene is None:
@@ -1741,6 +1742,7 @@ def draw(ui: bpy.types.UILayout, context: bpy.types.Context) -> None:
             icon="SHADING_RENDERED",
             depress=checking,
         )
+        ui_split(ui, "Margin").prop(settings, "bake_margin", text="")
         row = ui.row(align=True)
         row.enabled = not checking
         row.operator(RBR_OT_prepare_for_shadow_texture_bake.bl_idname, text="Prepare")
@@ -1751,7 +1753,7 @@ def draw(ui: bpy.types.UILayout, context: bpy.types.Context) -> None:
         bake.target = "IMAGE_TEXTURES"
         bake.use_clear = True
         bake.margin_type = "ADJACENT_FACES"
-        bake.margin = bake_margin(settings)
+        bake.margin = settings.bake_margin
 
     panel(ui, "shadow_atlas", "Set Up Texture Atlas", draw_atlas)
     panel(ui, "shadow_setup", "Set Up Geometry", draw_setup)

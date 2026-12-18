@@ -93,8 +93,9 @@ set up).
    *Prepare* finds materials whose RBR shader takes its **shadow texture**
    from the active tint set, selects those objects, and makes the shadow image
    the active bake target. *Bake* runs Cycles' bake into those images: diffuse
-   lighting only (direct and indirect, no colour), with a margin filled from
-   adjacent faces wide enough for the unwrap's **Margin** and the small cells.
+   lighting only (direct and indirect, no colour), filling **Margin** pixels
+   around the faces from adjacent faces. Keep it below the unwrap's
+   **Margin**, so one island's fill can't reach its neighbour.
    It needs the Cycles render engine; the step says so otherwise. Bake each
    tint set you support by switching the **Active Tint Set** and repeating.
 
