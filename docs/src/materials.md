@@ -115,8 +115,7 @@ unlink it. Below that:
   [physical material editor](./physical-materials.md).
 
 On export, textures whose images and settings are identical are written once.
-An image whose file is missing is reported as an error. The texture name
-`rbr_blend_guard` is reserved.
+An image whose file is missing is reported as an error.
 
 ## Previewing conditions
 
