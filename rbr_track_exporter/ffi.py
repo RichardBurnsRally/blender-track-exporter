@@ -102,7 +102,13 @@ from .rbr_blender_track_io import (
     ClippingPlaneMaterial,
     MaterialSwitch,
     InteractiveObjectMaterial,
+    RenderFlags,
+    GeomBlockColor,
+    GeomBlockSpecular,
+    GeomBlockShadow,
+    GeomBlockCollision,
     GeomBlockMaterial,
+    ObjectBlockSway,
     ObjectBlockMaterial,
     ReflectionObjectMaterial,
     SuperBowlMaterial,
@@ -1239,9 +1245,11 @@ def reify_object_data_material(
         specular_strength,
         color,
         alpha,
-        not material.use_backface_culling,
-        *reify_texture_address(
-            input(sockets.texture_1()), input(sockets.texture_2()), path, tint_set
+        RenderFlags(
+            not material.use_backface_culling,
+            *reify_texture_address(
+                input(sockets.texture_1()), input(sockets.texture_2()), path, tint_set
+            ),
         ),
     )
 
@@ -1364,27 +1372,35 @@ def reify_shader(
         return GeomBlockMaterial(
             texture_1=texture_1,
             texture_2=reify_rbr_texture(input(SHADER_GB_TEXTURE_2), path, tint_set),
-            texture_specular=reify_rbr_texture(
-                input(SHADER_GB_SPECULAR_TEXTURE), path, tint_set
+            specular=GeomBlockSpecular(
+                texture=reify_rbr_texture(
+                    input(SHADER_GB_SPECULAR_TEXTURE), path, tint_set
+                ),
+                strength=reify_attribute_or_float(
+                    input(SHADER_GB_SPECULAR_STRENGTH), path, tint_set
+                ),
             ),
-            texture_shadow=reify_shadow_image(
-                input(SHADER_GB_SHADOW_TEXTURE), path, tint_set
+            shadow=GeomBlockShadow(
+                texture=reify_shadow_image(
+                    input(SHADER_GB_SHADOW_TEXTURE), path, tint_set
+                ),
+                blend=shader_node.shadow_mode == "BLEND",
+                strength=reify_attribute_or_float(
+                    input(SHADER_GB_SHADOW_STRENGTH), path, tint_set
+                ),
             ),
-            color=reify_attribute_or_color(input(SHADER_GB_COLOR), path, tint_set),
-            blend=reify_attribute_or_float(input(SHADER_GB_BLEND), path, tint_set),
-            specular_strength=reify_attribute_or_float(
-                input(SHADER_GB_SPECULAR_STRENGTH), path, tint_set
+            color=GeomBlockColor(
+                color=reify_attribute_or_color(input(SHADER_GB_COLOR), path, tint_set),
+                blend=reify_attribute_or_float(input(SHADER_GB_BLEND), path, tint_set),
             ),
-            shadow_blend=shader_node.shadow_mode == "BLEND",
-            shadow_strength=reify_attribute_or_float(
-                input(SHADER_GB_SHADOW_STRENGTH), path, tint_set
-            ),
-            collision_shading=reify_attribute_or_float(
-                input(SHADER_GB_COLLISION_SHADING), path, tint_set
+            collision=GeomBlockCollision(
+                is_collision=is_collision,
+                is_invisible=is_invisible,
+                shading=reify_attribute_or_float(
+                    input(SHADER_GB_COLLISION_SHADING), path, tint_set
+                ),
             ),
             distance=shader_node.geom_block_type,
-            is_collision=is_collision,
-            is_invisible=is_invisible,
         )
     elif mesh_type is RBRMeshMaterialType.OBJECT_BLOCK:
         texture = reify_rbr_texture(input(SHADER_OB_TEXTURE_1), path, tint_set)
@@ -1393,7 +1409,7 @@ def reify_shader(
                 "Missing texture input to RBR object block shader node",
                 node_ref(shader_node, path),
             )
-        [u_clamp, v_clamp, u_mirror, v_mirror] = reify_texture_address(
+        address = reify_texture_address(
             input(SHADER_OB_TEXTURE_1), None, path, tint_set
         )
         return ObjectBlockMaterial(
@@ -1401,20 +1417,18 @@ def reify_shader(
             object_block_type=shader_node.object_block_type,
             color=reify_attribute_or_color(input(SHADER_OB_COLOR), path, tint_set),
             alpha=reify_attribute_or_float(input(SHADER_OB_ALPHA), path, tint_set),
-            sway_frequency=reify_attribute_or_float(
-                input(SHADER_OB_SWAY_FREQ), path, tint_set
+            sway=ObjectBlockSway(
+                frequency=reify_attribute_or_float(
+                    input(SHADER_OB_SWAY_FREQ), path, tint_set
+                ),
+                amplitude=reify_attribute_or_float(
+                    input(SHADER_OB_SWAY_AMP), path, tint_set
+                ),
+                phase=reify_attribute_or_float(
+                    input(SHADER_OB_SWAY_PHASE), path, tint_set
+                ),
             ),
-            sway_amplitude=reify_attribute_or_float(
-                input(SHADER_OB_SWAY_AMP), path, tint_set
-            ),
-            sway_phase=reify_attribute_or_float(
-                input(SHADER_OB_SWAY_PHASE), path, tint_set
-            ),
-            no_culling=not material.use_backface_culling,
-            u_clamp=u_clamp,
-            v_clamp=v_clamp,
-            u_mirror=u_mirror,
-            v_mirror=v_mirror,
+            render_flags=RenderFlags(not material.use_backface_culling, *address),
         )
     elif mesh_type is RBRMeshMaterialType.REFLECTION_OBJECT:
         return reify_object_data_material(

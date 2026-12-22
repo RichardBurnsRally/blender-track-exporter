@@ -313,13 +313,15 @@ class RBR_OT_export_track(bpy.types.Operator):
             view_settings.view_transform = "Standard"  # type: ignore[assignment]
         num_errors, num_warnings = rbr_blender_track_io.run_export(
             export_dir,
-            scene_settings.simplify_shadows,
-            scene_settings.shadow_dedup_threshold,
-            scene_settings.shadow_gradient_threshold,
-            scene_settings.compress_textures,
-            scene_settings.keep_existing_pacenotes,
-            scene_settings.split_lbs,
-            scene_settings.centre_stage,
+            rbr_blender_track_io.ExportOptions(
+                simplify_shadows=scene_settings.simplify_shadows,
+                shadow_dedup_threshold=scene_settings.shadow_dedup_threshold,
+                shadow_gradient_threshold=scene_settings.shadow_gradient_threshold,
+                compress_textures=scene_settings.compress_textures,
+                keep_existing_pacenotes=scene_settings.keep_existing_pacenotes,
+                split_lbs=scene_settings.split_lbs,
+                centre_stage=scene_settings.centre_stage,
+            ),
         )
         errors = "1 error" if num_errors == 1 else f"{num_errors} errors"
         warnings = "1 warning" if num_warnings == 1 else f"{num_warnings} warnings"
