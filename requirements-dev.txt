@@ -1,7 +1,8 @@
-# Lint/type tooling (scripts/check.sh); numpy is imported by the addon and
-# ships its own type annotations.
-black
-mypy
+# Lint/type tooling (scripts/check.sh), pinned as new releases can fail code
+# that passed; numpy is imported by the addon and ships its own type
+# annotations.
+black==26.12.0
+mypy==2.5.0
 numpy
 # Headless blender for scripts/smoke.sh; keep in the blender_manifest.toml
 # version range.
