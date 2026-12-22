@@ -1,6 +1,16 @@
 import os
 import re
-from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Tuple, TypeVar, Union
+from typing import (
+    TYPE_CHECKING,
+    Callable,
+    Dict,
+    List,
+    Optional,
+    Tuple,
+    TypeVar,
+    Union,
+    assert_never,
+)
 
 if TYPE_CHECKING:
     import numpy
@@ -63,6 +73,7 @@ from .shaders.uv_velocity import ShaderNodeUVVelocity
 from .types import (
     ConditionIdentifier,
     GeomBlockType,
+    ObjectBlockType,
     RBRMeshMaterialType,
     SurfaceAge,
     SurfaceType,
@@ -107,7 +118,10 @@ from .rbr_blender_track_io import (
     GeomBlockSpecular,
     GeomBlockShadow,
     GeomBlockCollision,
+    GeomBlockDistance,
+    GeomBlockUse,
     GeomBlockMaterial,
+    ObjectBlockDistance,
     ObjectBlockSway,
     ObjectBlockMaterial,
     ReflectionObjectMaterial,
@@ -128,6 +142,26 @@ def _texture_format_id_to_choice(format_id: str) -> TextureFormatChoice:
     if format_id == "DXT5":
         return TextureFormatChoice.Dxt5
     raise ValueError(f"Unknown texture format id: {format_id!r}")
+
+
+def _geom_block_distance(block_type: GeomBlockType) -> GeomBlockDistance:
+    if block_type is GeomBlockType.NEAR:
+        return GeomBlockDistance.Near
+    elif block_type is GeomBlockType.ANY:
+        return GeomBlockDistance.Any
+    elif block_type is GeomBlockType.FAR:
+        return GeomBlockDistance.Far
+    assert_never(block_type)
+
+
+def _object_block_distance(block_type: ObjectBlockType) -> ObjectBlockDistance:
+    if block_type is ObjectBlockType.NEAR:
+        return ObjectBlockDistance.Near
+    elif block_type is ObjectBlockType.FAR:
+        return ObjectBlockDistance.Far
+    elif block_type is ObjectBlockType.BOTH:
+        return ObjectBlockDistance.Both
+    assert_never(block_type)
 
 
 def _choice_to_texture_format_id(choice: TextureFormatChoice) -> str:
@@ -1361,8 +1395,12 @@ def reify_shader(
             InteractiveObjectMaterial,
         )
     elif mesh_type is RBRMeshMaterialType.GEOM_BLOCK:
-        is_collision = shader_node.is_geom_block_collision
-        is_invisible = is_collision and shader_node.is_geom_block_invisible
+        if not shader_node.is_geom_block_collision:
+            geom_block_use = GeomBlockUse.Visible
+        elif shader_node.is_geom_block_invisible:
+            geom_block_use = GeomBlockUse.Collision
+        else:
+            geom_block_use = GeomBlockUse.VisibleAndCollision
         texture_1 = reify_rbr_texture(input(SHADER_GB_TEXTURE_1), path, tint_set)
         if texture_1 is None:
             raise ReifyMaterialError(
@@ -1394,13 +1432,12 @@ def reify_shader(
                 blend=reify_attribute_or_float(input(SHADER_GB_BLEND), path, tint_set),
             ),
             collision=GeomBlockCollision(
-                is_collision=is_collision,
-                is_invisible=is_invisible,
+                geom_block_use=geom_block_use,
                 shading=reify_attribute_or_float(
                     input(SHADER_GB_COLLISION_SHADING), path, tint_set
                 ),
             ),
-            distance=shader_node.geom_block_type,
+            distance=_geom_block_distance(GeomBlockType[shader_node.geom_block_type]),
         )
     elif mesh_type is RBRMeshMaterialType.OBJECT_BLOCK:
         texture = reify_rbr_texture(input(SHADER_OB_TEXTURE_1), path, tint_set)
@@ -1414,7 +1451,9 @@ def reify_shader(
         )
         return ObjectBlockMaterial(
             texture=texture,
-            object_block_type=shader_node.object_block_type,
+            distance=_object_block_distance(
+                ObjectBlockType[shader_node.object_block_type]
+            ),
             color=reify_attribute_or_color(input(SHADER_OB_COLOR), path, tint_set),
             alpha=reify_attribute_or_float(input(SHADER_OB_ALPHA), path, tint_set),
             sway=ObjectBlockSway(
