@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Dict, List, Optional, Set
+from typing import TYPE_CHECKING, Dict, List, Optional, Set, cast
 
 import bpy
 from ..blender_utils import narrow, new_node, socket
@@ -320,7 +320,6 @@ class RBRSceneSettings(bpy.types.PropertyGroup):
     )
 
     def get_tint_set_world_weather(self, tint_set: TintSet) -> WorldWeatherCollection:
-        weathers: WorldWeatherCollection
         if tint_set is TintSet.MORNING:
             weathers = self.world_weathers_morning
         elif tint_set is TintSet.NOON:
@@ -331,7 +330,7 @@ class RBRSceneSettings(bpy.types.PropertyGroup):
             weathers = self.world_weathers_overcast
         else:
             raise NotImplementedError
-        return weathers
+        return cast(WorldWeatherCollection, weathers)
 
     def get_active_weathers(self) -> WorldWeatherCollection:
         tint_set = self.get_active_tint_set()

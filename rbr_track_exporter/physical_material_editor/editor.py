@@ -406,7 +406,8 @@ def draw_cursor(context: bpy.types.Context, xy: Tuple[int, int]) -> None:
     key = region.as_pointer()
     hovered = None
     if index is not None:
-        hovered = (index, *internal.material_maps[index].pixel(*uv))
+        px, py = internal.material_maps[index].pixel(*uv)
+        hovered = (index, px, py)
     if hovered_cells.get(key) != hovered:
         if hovered is None:
             hovered_cells.pop(key, None)

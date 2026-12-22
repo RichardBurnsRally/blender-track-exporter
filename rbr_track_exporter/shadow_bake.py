@@ -736,7 +736,10 @@ def cell_polygon(centres: numpy.ndarray, count: numpy.ndarray) -> numpy.ndarray:
     first = numpy.cumsum(count) - count
     j = numpy.arange(count.sum()) - numpy.repeat(first, count)
     angle = math.pi / 4 + 2 * math.pi * j / numpy.repeat(count, count)
-    return centres + 1.5 * numpy.stack([numpy.cos(angle), numpy.sin(angle)], axis=1)
+    corners: numpy.ndarray = centres + 1.5 * numpy.stack(
+        [numpy.cos(angle), numpy.sin(angle)], axis=1
+    )
+    return corners
 
 
 def unwrap(
