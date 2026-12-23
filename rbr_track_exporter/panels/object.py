@@ -248,6 +248,10 @@ def draw_mesh_settings(
         )
     elif mesh_type is RBRMeshType.STATIC_SHAPE_COLLISION:
         draw_collision_physics(ui, mesh_settings.collision_physics)
+        if ScmPhysics[mesh_settings.collision_physics.physics] is ScmPhysics.SPECTATOR:
+            Checks(
+                errors=["Use a Soft Collision empty for the spectator red screen"]
+            ).draw(ui)
     elif mesh_type is RBRMeshType.FENCE:
         fence = mesh_settings.fence
         draw_fence_settings(ui, obj, fence)

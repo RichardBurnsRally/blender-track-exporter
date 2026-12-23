@@ -57,7 +57,7 @@ class ScmPhysics(enum.Enum):
 
     def description(self) -> str:
         if self is ScmPhysics.SPECTATOR:
-            return "Hitting it ends the stage as a spectator collision"
+            return "Hitting it as a soft collision gives the spectator red screen"
         return self.name.replace("_", " ").title()
 
     def is_sized(self, bush_density: ScmPhysicsBushDensity) -> bool:
